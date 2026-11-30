@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-11-30T09:00:00",
+  "timestamp": "2026-11-30T10:00:00",
   "coronal_holes": 1,
   "active_regions": 7,
-  "ch_area_pixels": 15828,
-  "ar_area_pixels": 11684,
-  "published_at": "2026-11-30T09:36:07.508711Z"
+  "ch_area_pixels": 15830,
+  "ar_area_pixels": 11666,
+  "published_at": "2026-11-30T10:36:24.601827Z"
 }
