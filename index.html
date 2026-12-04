@@ -34,7 +34,6 @@
             --text-muted: #98a2a7;
             --accent: #dfbb7b;
             --border: #33393d;
-            --success: #90cbb4;
             --warning: #edc46c;
             --danger: #f08e87;
             --mono: 'Space Mono', monospace;
@@ -46,7 +45,7 @@
         button, a, input { -webkit-tap-highlight-color: transparent; }
         a { color: inherit; text-underline-offset: .25em; }
         button { cursor: pointer; }
-        button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+        button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
         [hidden] { display: none !important; }
         h1, h2, h3, p, figure { margin: 0; }
         .skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 200; padding: .7rem 1rem; background: var(--accent); color: #101214; }
@@ -136,30 +135,6 @@
         .source-time { white-space: pre-line; padding: .8rem 1.25rem 1.1rem; min-height: 4.5rem; font: .75rem/1.7 var(--mono); color: var(--text-muted); border-top: 1px solid #292f33; }
         .satellites { display: flex; gap: .45rem; flex-wrap: wrap; }
         .sat-indicator { font: .75rem var(--mono); color: var(--text-secondary); padding: .25rem .4rem; border: 1px solid var(--border); border-radius: 3px; }
-        .events-section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
-        .events-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 2rem; }
-        .event-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
-        .event-heading h3 { font-size: 1rem; font-weight: 500; }
-        .event-note { font-size: .8125rem; color: var(--text-muted); }
-        .event-list { border-left: 1px solid var(--border); padding-left: 1.25rem; }
-        .no-alerts { padding: .75rem 0; color: var(--text-secondary); font-size: .9375rem; }
-        .alert-item { padding: .85rem 0; border-bottom: 1px solid var(--border); }
-        .alert-title { font-weight: 500; font-size: .9375rem; }
-        .alert-details { font-size: .8125rem; color: var(--text-muted); margin-top: .25rem; }
-        .channel-state { min-width: 0; padding-left: 2rem; border-left: 1px solid var(--border); }
-        .channel-state-title { font-size: 1rem; font-weight: 500; }
-        .channel-state-verdict { margin: .4rem 0 1.25rem; font-size: .875rem; color: var(--text-secondary); }
-        .channel-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
-        .channel-tile { border-top: 2px solid var(--border); padding-top: .7rem; }
-        .channel-tile.state-ok { border-color: var(--success); }
-        .channel-tile.state-warn { border-color: var(--warning); }
-        .channel-tile.state-alert { border-color: var(--danger); }
-        .channel-tile-label { font-size: .8125rem; color: var(--text-muted); }
-        .channel-tile-value { font: 1.4rem/1.6 var(--mono); }
-        .channel-tile-state { font-size: .8125rem; color: var(--text-secondary); }
-        .indicator-details { margin-top: 1rem; font-size: .8125rem; color: var(--text-muted); }
-        .indicator-details summary { cursor: pointer; width: fit-content; padding: .3rem 0; }
-        .indicator-details p { margin-top: .5rem; }
         footer { border-top: 1px solid var(--border); margin-top: 1rem; padding: 1.75rem 0 2rem; color: var(--text-muted); font-size: .8125rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .7rem 2rem; }
         footer a:hover { color: var(--text-primary); }
         .source-links { display: flex; flex-wrap: wrap; gap: 1rem; }
@@ -196,8 +171,6 @@
             .condition-card:nth-child(3) { border-right: 0; }
             .condition-card:nth-last-child(-n+2) { border-bottom: 0; }
             .condition-card:last-child { border-right: 1px solid var(--border); }
-            .events-grid { grid-template-columns: 1fr; }
-            .channel-state { padding: 1.5rem 0 0; border-left: 0; border-top: 1px solid var(--border); }
         }
         @media (max-width: 480px) {
             .nav-links .measurements-link { display: none; }
@@ -225,7 +198,7 @@
             .panel-title-row { flex-wrap: wrap; gap: .5rem; }
             .panel-controls { gap: .7rem; }
             .source-time { padding-inline: 1rem; }
-            .events-section, .measurements-section { padding-top: 2rem; }
+            .measurements-section { padding-top: 2rem; }
             .image-dialog { padding: .7rem; }
         }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -251,7 +224,7 @@
                 <h1>Space weather observatory</h1>
                 <p class="page-subtitle">A closer look at the solar surface, the solar wind, and Earth’s magnetic environment.</p>
             </div>
-            <p class="header-note">SDO images · hourly<br>NOAA measurements · refresh every minute<br>All observation times in UTC</p>
+            <p class="header-note">SDO images · every 6 hours<br>NOAA measurements · refresh every minute<br>All observation times in UTC</p>
         </header>
 
         <section class="solar-section" id="sun" aria-labelledby="solarTitle">
@@ -290,7 +263,7 @@
                             <div><dt>AIA 211 Å</dt><dd>Bottom right · corona</dd></div>
                         </dl>
                     </div>
-                    <p class="solar-explainer">The image and counts update hourly. Observation time identifies the solar frame; publication time identifies when the analysis reached this page.</p>
+                    <p class="solar-explainer">The image and counts update every 6 hours. Observation time identifies the solar frame; publication time identifies when the analysis reached this page.</p>
                 </aside>
             </div>
         </section>
@@ -339,25 +312,6 @@
             </div>
         </section>
 
-        <section class="events-section" id="events" aria-labelledby="eventsTitle">
-            <div class="section-heading"><div><p class="eyebrow">Research notes</p><h2 id="eventsTitle">Detections &amp; indicators</h2></div><p class="source-label">Analysis updates every 10 minutes</p></div>
-            <div class="events-grid">
-                <div>
-                    <div class="event-heading"><h3>Event detections</h3><span class="event-note">Interplanetary shocks · sudden commencements</span></div>
-                    <div class="event-list" id="alertsContainer"><p class="no-alerts">Loading the latest detection update…</p></div>
-                    <p class="last-update" id="detectionsUpdate">Awaiting analysis publication time.</p>
-                </div>
-                <div class="channel-state">
-                    <h3 class="channel-state-title">Quick-look indicators</h3>
-                    <p class="channel-state-verdict" id="channelVerdict">Awaiting measurements</p>
-                    <div class="channel-tiles">
-                        <div class="channel-tile state-idle" id="tileBz"><p class="channel-tile-label">IMF Bz · L1</p><div class="channel-tile-value" id="tileBzValue">—</div><p class="channel-tile-state" id="tileBzState">Awaiting data</p></div>
-                        <div class="channel-tile state-idle" id="tileHp"><p class="channel-tile-label">GOES Hp · GEO</p><div class="channel-tile-value" id="tileHpValue">—</div><p class="channel-tile-state" id="tileHpState">Awaiting data</p></div>
-                    </div>
-                    <details class="indicator-details"><summary>About these indicators</summary><p>These research heuristics use southward IMF Bz and the departure of GOES Hp from a fixed 100 nT reference. They are separate from the shock and sudden-commencement detections and should be read alongside the observation times.</p></details>
-                </div>
-            </div>
-        </section>
         <footer><p>Fadil Inceoglu · <a href="mailto:fadil.inceoglu@gmail.com">Contact</a></p><div class="source-links"><span>Observation sources</span><a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA SWPC</a><a href="https://sdo.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA SDO</a><a href="https://jsoc.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford JSOC</a></div></footer>
     </main>
     <dialog class="image-dialog" id="solarDialog" aria-labelledby="solarDialogTitle">
@@ -372,7 +326,6 @@
             // Data from our own repo (updated by Cloud Functions)
             sdoImageUrl: '/data/sdo_dashboard.jpg',
             sdoMetadataUrl: '/data/sdo_metadata.json',
-            spaceWeatherUrl: '/data/space_weather.json',
 
             // NOAA SWPC direct endpoints for time series
             noaaPlasmaUrl: 'https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json',
@@ -432,22 +385,14 @@
         let goesPrimaryData = [];
         let goesSecondaryData = [];
 
-        // Channel-state thresholds for the multi-phenomenology fusion view.
-        // These are dashboard-only heuristics, not detection-grade.
-        const CHANNEL_THRESHOLDS = {
-            bz:  { warn: -5,  alert: -10 },   // southward IMF Bz (nT)
-            hp:  { warn: 25,  alert: 50 },    // |Hp - 100 nT| deviation (nT)
-        };
-
         // Observation times belong to their source. A newer analysis publication
         // must never make an older solar observation appear current.
-        const STALE_AFTER_MS = 2 * 60 * 60 * 1000;
+        // Allow the six-hour schedule plus source and processing delay.
+        const STALE_AFTER_MS = 8 * 60 * 60 * 1000;
         const SAMPLE_STALE_MS = 15 * 60 * 1000;
         let sdoObservationAt = null;
         let sdoPublishedAt = null;
-        let detectionsPublishedAt = null;
         let sdoFetchFailed = false;
-        let detectionsFetchFailed = false;
 
         function parseUtc(value) {
             if (typeof value !== 'string' || !value.trim()) return null;
@@ -607,15 +552,10 @@
             }
         }
 
-        async function fetchOurData() {
-            const [solarResult, detectionResult] = await Promise.allSettled([
-                fetchJson(CONFIG.sdoMetadataUrl + '?t=' + Date.now()),
-                fetchJson(CONFIG.spaceWeatherUrl + '?t=' + Date.now()),
-            ]);
-
-            sdoFetchFailed = solarResult.status !== 'fulfilled';
-            if (!sdoFetchFailed) {
-                const solar = solarResult.value;
+        async function fetchSdoMetadata() {
+            try {
+                const solar = await fetchJson(CONFIG.sdoMetadataUrl + '?t=' + Date.now());
+                sdoFetchFailed = false;
                 const previousVersion = sdoPublishedAt?.getTime() ?? sdoObservationAt?.getTime();
                 sdoObservationAt = parseUtc(solar.timestamp);
                 sdoPublishedAt = parseUtc(solar.published_at);
@@ -623,15 +563,9 @@
                 document.getElementById('arCount').textContent = solar.active_regions ?? '—';
                 const nextVersion = sdoPublishedAt?.getTime() ?? sdoObservationAt?.getTime();
                 if (nextVersion !== previousVersion) loadSdoImage();
-            }
-
-            detectionsFetchFailed = detectionResult.status !== 'fulfilled';
-            if (!detectionsFetchFailed) {
-                const weather = detectionResult.value;
-                detectionsPublishedAt = parseUtc(weather.published_at);
-                updateAlerts(weather.detections || {});
-            } else if (!detectionsPublishedAt) {
-                document.getElementById('alertsContainer').textContent = 'Detection data is unavailable.';
+            } catch (error) {
+                sdoFetchFailed = true;
+                console.error('Error fetching solar metadata:', error);
             }
             updateFreshness();
         }
@@ -675,7 +609,6 @@
                 document.getElementById('hpValue').textContent = latest.Hp.toFixed(1);
             }
 
-            updateChannelState();
             updateFreshness();
         }
 
@@ -701,12 +634,6 @@
             banner.textContent = solarNotice;
             banner.classList.toggle('visible', Boolean(solarNotice));
 
-            const detectionAge = detectionsPublishedAt ? Date.now() - detectionsPublishedAt.getTime() : null;
-            const detectionLabel = document.getElementById('detectionsUpdate');
-            detectionLabel.textContent = detectionsPublishedAt ? 'Analysis published ' + utcStamp(detectionsPublishedAt) + ' · ' + formatAge(detectionAge) : 'Analysis publication time unavailable';
-            if (detectionsFetchFailed && detectionsPublishedAt) detectionLabel.textContent += ' · refresh unavailable';
-            markStale('detectionsUpdate', detectionAge === null || detectionAge > 30 * 60 * 1000 || detectionsFetchFailed);
-
             const plasmaTime = latestSample(plasmaData);
             const magTime = latestSample(magData);
             const goesTime = latestSample(goesPrimaryData);
@@ -718,100 +645,6 @@
             markStale('hpValue', old(goesTime));
             markStale('l1Update', old(plasmaTime) || old(magTime));
             markStale('goesUpdate', old(goesTime));
-        }
-
-        function classifyChannel(value, thresholds, comparator) {
-            // comparator: 'less' (more-negative is worse) or 'abs' (larger magnitude is worse)
-            if (value == null || isNaN(value)) return 'idle';
-            if (comparator === 'less') {
-                if (value <= thresholds.alert) return 'alert';
-                if (value <= thresholds.warn)  return 'warn';
-                return 'ok';
-            }
-            const m = Math.abs(value);
-            if (m >= thresholds.alert) return 'alert';
-            if (m >= thresholds.warn)  return 'warn';
-            return 'ok';
-        }
-
-        function applyTileState(tileId, valueId, stateId, value, unit, fmt, state) {
-            const tile  = document.getElementById(tileId);
-            const valEl = document.getElementById(valueId);
-            const stEl  = document.getElementById(stateId);
-            tile.classList.remove('state-ok', 'state-warn', 'state-alert', 'state-idle');
-            tile.classList.add('state-' + state);
-            const valTxt = (value == null || isNaN(value)) ? '—' : fmt(value);
-            valEl.innerHTML = `${valTxt} <span style="font-size:0.8125rem;color:var(--text-muted)">${unit}</span>`;
-            const labels = { ok: 'within reference', warn: 'elevated', alert: 'strong departure', idle: 'unavailable' };
-            stEl.textContent = labels[state];
-        }
-
-        function updateChannelState() {
-            const magTime = latestSample(magData);
-            const goesTime = latestSample(goesPrimaryData);
-            const bz = magTime && Date.now() - magTime.getTime() <= SAMPLE_STALE_MS ? magData[magData.length - 1].bz : null;
-            const hpL = goesTime && Date.now() - goesTime.getTime() <= SAMPLE_STALE_MS ? goesPrimaryData[goesPrimaryData.length - 1].Hp : null;
-            const hpDeviation = (hpL == null) ? null : (hpL - 100);
-
-            const bzState  = classifyChannel(bz,           CHANNEL_THRESHOLDS.bz,  'less');
-            const hpState  = classifyChannel(hpDeviation,  CHANNEL_THRESHOLDS.hp,  'abs');
-
-            applyTileState('tileBz',  'tileBzValue',  'tileBzState',  bz,  'nT',    v => v.toFixed(1), bzState);
-            applyTileState('tileHp',  'tileHpValue',  'tileHpState',  hpL, 'nT',    v => v.toFixed(0), hpState);
-
-            const elevated = [bzState, hpState].filter(s => s === 'warn' || s === 'alert').length;
-            const idle     = [bzState, hpState].filter(s => s === 'idle').length;
-            const verdict = document.getElementById('channelVerdict');
-            if (idle === 2) {
-                verdict.textContent = 'Awaiting measurements';
-                verdict.style.color = 'var(--text-muted)';
-            } else if (idle > 0) {
-                verdict.textContent = 'One indicator unavailable';
-                verdict.style.color = 'var(--text-muted)';
-            } else if (elevated >= 2) {
-                verdict.textContent = 'Both indicators elevated';
-                verdict.style.color = 'var(--danger)';
-            } else if (elevated === 1) {
-                verdict.textContent = 'One indicator elevated';
-                verdict.style.color = 'var(--warning)';
-            } else {
-                verdict.textContent = 'Within reference thresholds';
-                verdict.style.color = 'var(--success)';
-            }
-        }
-
-        function updateAlerts(detections) {
-            const events = [
-                ...(detections.ip_shocks || []).map(event => ({
-                    time: parseUtc(event.time), title: 'Interplanetary shock',
-                    detail: 'Speed jump: ' + (Number.isFinite(event.speed_jump) ? event.speed_jump.toFixed(0) : '—') + ' km/s',
-                })),
-                ...(detections.ssc_events || []).map(event => ({
-                    time: parseUtc(event.time), title: 'Storm sudden commencement',
-                    detail: 'Amplitude: ' + (Number.isFinite(event.amplitude) ? event.amplitude.toFixed(1) : '—') + ' nT',
-                })),
-            ].sort((a,b) => (b.time?.getTime() || 0) - (a.time?.getTime() || 0));
-            const container = document.getElementById('alertsContainer');
-            container.replaceChildren();
-            if (!events.length) {
-                const empty = document.createElement('p');
-                empty.className = 'no-alerts';
-                empty.textContent = 'No interplanetary shocks or sudden commencements in the latest detection update.';
-                container.append(empty);
-                return;
-            }
-            for (const event of events) {
-                const item = document.createElement('article');
-                item.className = 'alert-item';
-                const title = document.createElement('p');
-                title.className = 'alert-title';
-                title.textContent = event.title;
-                const detail = document.createElement('p');
-                detail.className = 'alert-details';
-                detail.textContent = (event.time ? utcStamp(event.time) : 'Event time unavailable') + ' · ' + event.detail;
-                item.append(title, detail);
-                container.append(item);
-            }
         }
 
         function renderChart(id, traces, layout, emptyMessage = 'No measurements are available for this time range.') {
@@ -1102,7 +935,7 @@
                 fetchPlasmaData(),
                 fetchMagData(),
                 fetchGoesInstruments().then(fetchGoesData),
-                fetchOurData(),
+                fetchSdoMetadata(),
             ]);
             updateConditions();
             plotL1Chart();
@@ -1112,7 +945,7 @@
         function startAutoRefresh() {
             setInterval(async () => {
                 await Promise.allSettled([
-                    fetchPlasmaData(), fetchMagData(), fetchGoesData(), fetchOurData(),
+                    fetchPlasmaData(), fetchMagData(), fetchGoesData(), fetchSdoMetadata(),
                 ]);
                 updateConditions();
                 plotL1Chart();
