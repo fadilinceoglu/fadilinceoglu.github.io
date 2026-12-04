@@ -3,1431 +3,1562 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orbit Axiom Systems | Space Environment Intelligence</title>
-    <meta name="description" content="Multi-phenomenology sensing nodes and software for local space environment intelligence — commercial, civil, and national-security operations.">
-    <meta property="og:title" content="Orbit Axiom Systems | Space Environment Intelligence">
-    <meta property="og:description" content="Multi-phenomenology sensing nodes and software for local space environment intelligence — commercial, civil, and national-security operations.">
+    <title>Space Weather Dashboard | Fadil Inceoglu</title>
+    <meta name="description" content="Space weather observations and detections from Sun to Earth, by Fadil Inceoglu.">
+    <link rel="canonical" href="https://orbitaxiomsystems.com/">
+    <meta property="og:title" content="Space Weather Dashboard | Fadil Inceoglu">
+    <meta property="og:description" content="Solar wind, geomagnetic conditions, and solar surface observations.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://orbitaxiomsystems.com/">
-    <meta property="og:image" content="https://orbitaxiomsystems.com/ORBITAXIOM_LOGO_filled_cropped.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Orbit Axiom Systems | Space Environment Intelligence">
-    <meta name="twitter:description" content="Multi-phenomenology sensing nodes and software for local space environment intelligence — commercial, civil, and national-security operations.">
-    <meta name="twitter:image" content="https://orbitaxiomsystems.com/ORBITAXIOM_LOGO_filled_cropped.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Space Weather Dashboard | Fadil Inceoglu">
+    <meta name="twitter:description" content="Solar wind, geomagnetic conditions, and solar surface observations.">
+
+    <!-- Plotly for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --bg: #08090c;
-            --bg-2: #101219;
-            --surface: #151821;
-            --surface-2: #1c202b;
-            --line: rgba(255, 255, 255, 0.12);
-            --line-strong: rgba(255, 255, 255, 0.22);
-            --text: #f6f1e7;
-            --muted: #b8bac4;
-            --soft: #858995;
-            --jade: #54d2b5;
-            --amber: #f4be62;
-            --coral: #f06f5f;
-            --blue: #78a7ff;
-            --violet: #b993ff;
-            --moon: #d8d3c7;
-            --max: 1180px;
-            --nav-height: 74px;
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a24;
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --accent: #4a9eff;
+            --accent-dim: #2a5a9a;
+            --border: #2a2a35;
+            --success: #00ff88;
+            --warning: #ffcc00;
+            --danger: #ff6b6b;
         }
 
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
+            box-sizing: border-box;
         }
 
         body {
+            font-family: 'Instrument Sans', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
             min-height: 100vh;
-            background:
-                radial-gradient(circle at 16% 12%, rgba(84, 210, 181, 0.16), transparent 28rem),
-                radial-gradient(circle at 86% 8%, rgba(244, 190, 98, 0.12), transparent 25rem),
-                linear-gradient(180deg, #08090c 0%, #0d0f14 42%, #090a0d 100%);
-            color: var(--text);
-            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            line-height: 1.5;
-            overflow-x: hidden;
         }
 
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            opacity: 0.18;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
-            background-size: 76px 76px;
-            mask-image: linear-gradient(180deg, black, transparent 82%);
-            z-index: -1;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        img {
-            display: block;
-            max-width: 100%;
-        }
-
+        /* Personal header */
         nav {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 50;
-            height: var(--nav-height);
-            border-bottom: 1px solid var(--line);
-            background: rgba(8, 9, 12, 0.82);
-            backdrop-filter: blur(18px);
-        }
-
-        .nav-inner {
-            width: min(var(--max), calc(100% - 2rem));
-            height: 100%;
-            margin: 0 auto;
+            z-index: 100;
+            padding: 1.25rem 2rem;
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .logo {
-            display: inline-flex;
             align-items: center;
-            gap: 0.8rem;
-            min-width: 0;
+            gap: 1.5rem;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
         }
 
-        .logo img {
-            width: auto;
-            height: 22px;
-            object-fit: contain;
-        }
-
-        .logo span {
-            display: none;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.76rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
+        .site-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            text-decoration: none;
             white-space: nowrap;
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 1.4rem;
+            gap: 1.5rem;
             list-style: none;
-            color: var(--muted);
-            font-size: 0.92rem;
-            font-weight: 600;
         }
 
         .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
             transition: color 0.2s ease;
         }
 
-        .nav-links a:hover {
-            color: var(--text);
+        .nav-links a:hover,
+        .nav-links a[aria-current="page"] {
+            color: var(--accent);
         }
 
-        .nav-cta {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 38px;
-            padding: 0 1rem;
-            border: 1px solid rgba(84, 210, 181, 0.45);
-            background: rgba(84, 210, 181, 0.1);
-            color: var(--text);
-            border-radius: 6px;
-            font-size: 0.88rem;
+        a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 5px;
+            border-radius: 2px;
+        }
+
+        /* Main content */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 100px 2rem 2rem;
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .last-update {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Current conditions cards */
+        .conditions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .condition-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .condition-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-dim);
+        }
+
+        .condition-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .condition-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.75rem;
             font-weight: 700;
+            margin-bottom: 0.25rem;
         }
 
-        .hamburger {
-            display: none;
-            width: 42px;
-            height: 42px;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 6px;
+        .condition-unit {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .value-normal { color: var(--success); }
+        .value-elevated { color: var(--warning); }
+        .value-high { color: var(--danger); }
+
+        /* Main grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .panel-content {
+            padding: 1rem;
+        }
+
+        .chart-container {
+            height: 350px;
+            width: 100%;
+        }
+
+        /* Controls row */
+        .panel-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Time selector */
+        .time-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .time-btn {
+            padding: 0.4rem 0.75rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-family: 'Space Mono', monospace;
             cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-btn:hover {
+            border-color: var(--text-muted);
+        }
+
+        .time-btn.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        /* Component toggles */
+        .toggle-group {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-label input {
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .toggle-label .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* SDO Panel - full width */
+        .sdo-panel {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 1200px) {
+            .sdo-panel {
+                grid-column: span 1;
+            }
+        }
+
+        .sdo-content {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 900px) {
+            .sdo-content {
+                flex-direction: column;
+            }
+        }
+
+        .sdo-image-wrapper {
+            flex: 1;
+            text-align: center;
+        }
+
+        .sdo-image-wrapper img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .sdo-stats {
+            width: 200px;
+            flex-shrink: 0;
+        }
+
+        .sdo-stat {
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .sdo-stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .sdo-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Alerts panel */
+        .alerts-panel {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 1200px) {
+            .alerts-panel {
+                grid-column: span 1;
+            }
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 3px solid var(--danger);
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert-item.shock {
+            background: rgba(255, 204, 0, 0.1);
+            border-left-color: var(--warning);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-details {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .no-alerts {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        /* Loading state */
+        .loading {
+            display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            height: 200px;
+            color: var(--text-muted);
         }
 
-        .hamburger span {
-            width: 18px;
-            height: 2px;
-            background: var(--text);
-            transition: transform 0.2s ease, opacity 0.2s ease;
-        }
-
-        .hamburger.active span:nth-child(1) {
-            transform: translateY(7px) rotate(45deg);
-        }
-
-        .hamburger.active span:nth-child(2) {
-            opacity: 0;
-        }
-
-        .hamburger.active span:nth-child(3) {
-            transform: translateY(-7px) rotate(-45deg);
-        }
-
-        main {
-            padding-top: var(--nav-height);
-        }
-
-        section {
-            position: relative;
-            padding: 6.5rem 1rem;
-        }
-
-        .container {
-            width: min(var(--max), 100%);
-            margin: 0 auto;
-        }
-
-        .section-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
             margin-bottom: 1rem;
-            color: var(--jade);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.76rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
         }
 
-        .section-kicker::before {
-            content: "";
-            width: 24px;
-            height: 1px;
-            background: currentColor;
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
-        .section-title {
-            max-width: 760px;
-            font-size: clamp(2rem, 5vw, 4.8rem);
-            line-height: 0.98;
-            letter-spacing: 0;
-            font-weight: 800;
-        }
-
-        .section-copy {
-            max-width: 730px;
-            margin-top: 1.35rem;
-            color: var(--muted);
-            font-size: clamp(1rem, 1.8vw, 1.2rem);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.55rem;
-            min-height: 46px;
-            padding: 0 1.15rem;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            font-weight: 800;
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .btn:hover {
-            transform: translateY(-1px);
-        }
-
-        .btn-primary {
-            background: var(--jade);
-            color: #06120f;
-        }
-
-        .btn-secondary {
-            border-color: var(--line-strong);
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text);
-        }
-
-        .hero {
-            min-height: calc(100vh - var(--nav-height));
-            display: grid;
-            align-items: center;
-            padding: 5rem 1rem 4.5rem;
-            overflow: hidden;
-        }
-
-        .hero-grid {
-            width: min(var(--max), 100%);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: minmax(0, 0.98fr) minmax(390px, 1fr);
-            gap: 4.5rem;
-            align-items: center;
-        }
-
-        .hero-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.7rem;
-            margin-bottom: 1.2rem;
-            color: var(--amber);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.78rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-        }
-
-        .hero-kicker span:first-child {
-            width: 8px;
-            height: 8px;
-            border-radius: 999px;
-            background: var(--amber);
-            box-shadow: 0 0 24px var(--amber);
-        }
-
-        h1 {
-            max-width: 690px;
-            font-size: clamp(3.1rem, 6.4vw, 6.35rem);
-            line-height: 0.88;
-            letter-spacing: 0;
-            font-weight: 800;
-        }
-
-        h1 span {
-            color: var(--jade);
-        }
-
-        .hero-copy {
-            max-width: 650px;
-            margin-top: 1.45rem;
-            color: var(--muted);
-            font-size: clamp(1.08rem, 2vw, 1.32rem);
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.85rem;
-            margin-top: 2.2rem;
-        }
-
-        .proof-line {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.85rem;
-            margin-top: 1.7rem;
-            color: var(--soft);
-            font-size: 0.94rem;
-        }
-
-        .proof-line span {
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.035);
-            border-radius: 999px;
-            padding: 0.5rem 0.75rem;
-        }
-
-        .system-visual {
-            position: relative;
-            min-height: 540px;
-            border: 1px solid var(--line);
-            background:
-                linear-gradient(150deg, rgba(255, 255, 255, 0.08), transparent 34%),
-                radial-gradient(circle at 70% 28%, rgba(120, 167, 255, 0.16), transparent 16rem),
-                radial-gradient(circle at 20% 72%, rgba(244, 190, 98, 0.14), transparent 15rem),
-                rgba(255, 255, 255, 0.035);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .orbit-field {
-            position: absolute;
-            inset: 0;
-        }
-
-        .planet {
-            position: absolute;
-            left: 50%;
-            top: 49%;
-            width: 168px;
-            height: 168px;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-            background:
-                linear-gradient(135deg, rgba(84, 210, 181, 0.78), rgba(120, 167, 255, 0.25)),
-                #121722;
-            box-shadow:
-                inset -28px -34px 44px rgba(0, 0, 0, 0.42),
-                0 0 90px rgba(84, 210, 181, 0.22);
-        }
-
-        .orbit-ring {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 50%;
-            transform: translate(-50%, -50%) rotate(var(--rotation));
-        }
-
-        .orbit-a {
-            width: 330px;
-            height: 128px;
-            --rotation: -22deg;
-        }
-
-        .orbit-b {
-            width: 408px;
-            height: 166px;
-            --rotation: 24deg;
-        }
-
-        .orbit-c {
-            width: 468px;
-            height: 206px;
-            --rotation: 72deg;
-        }
-
-        .node {
-            position: absolute;
-            display: grid;
-            place-items: center;
-            width: 13px;
-            height: 13px;
-            border-radius: 999px;
-            background: var(--jade);
-            box-shadow: 0 0 22px rgba(84, 210, 181, 0.9);
-        }
-
-        .node::after {
-            content: "";
-            width: 25px;
-            height: 25px;
-            border: 1px solid rgba(84, 210, 181, 0.4);
-            border-radius: 999px;
-        }
-
-        .node-a {
-            left: 16%;
-            top: 37%;
-        }
-
-        .node-b {
-            right: 17%;
-            top: 35%;
-            background: var(--amber);
-            box-shadow: 0 0 22px rgba(244, 190, 98, 0.85);
-        }
-
-        .node-c {
-            left: 40%;
-            bottom: 14%;
-            background: var(--coral);
-            box-shadow: 0 0 22px rgba(240, 111, 95, 0.85);
-        }
-
-        .domain-tag {
-            position: absolute;
-            border: 1px solid var(--line);
-            background: rgba(8, 9, 12, 0.78);
-            backdrop-filter: blur(16px);
-            border-radius: 7px;
-            padding: 0.8rem;
-            width: min(210px, calc(100% - 2rem));
-        }
-
-        .domain-tag strong {
-            display: block;
-            margin-bottom: 0.25rem;
-            color: var(--text);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.74rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-        }
-
-        .domain-tag span {
-            color: var(--muted);
-            font-size: 0.86rem;
-        }
-
-        .tag-earth {
-            left: 1.1rem;
-            top: 1.1rem;
-        }
-
-        .tag-cislunar {
-            right: 1.1rem;
-            top: 1.1rem;
-        }
-
-        .tag-surface {
-            left: 1.1rem;
-            bottom: 1.1rem;
-        }
-
-        .data-layer {
-            position: absolute;
-            right: 1.1rem;
-            bottom: 1.1rem;
-            width: min(235px, calc(100% - 2rem));
-            border: 1px solid rgba(84, 210, 181, 0.38);
-            background: rgba(84, 210, 181, 0.08);
-            border-radius: 7px;
-            padding: 0.9rem;
-        }
-
-        .data-layer strong {
-            display: block;
-            margin-bottom: 0.55rem;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.74rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-        }
-
-        .data-lines {
-            display: grid;
-            gap: 0.38rem;
-        }
-
-        .data-line {
-            height: 8px;
-            border-radius: 99px;
-            background: rgba(255, 255, 255, 0.12);
-            overflow: hidden;
-        }
-
-        .data-line span {
-            display: block;
-            height: 100%;
-            background: linear-gradient(90deg, var(--jade), var(--amber));
-            border-radius: inherit;
-        }
-
-        .stats-strip {
-            border-top: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-            padding: 1.3rem 1rem;
-        }
-
-        .stats-grid {
-            width: min(var(--max), 100%);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 1rem;
-        }
-
-        .stat {
-            border-left: 1px solid var(--line);
-            padding-left: 1rem;
-        }
-
-        .stat-value {
-            display: block;
-            color: var(--text);
-            font-family: 'Space Mono', monospace;
-            font-size: clamp(1.25rem, 3vw, 2rem);
-            font-weight: 700;
-        }
-
-        .stat-label {
-            display: block;
-            margin-top: 0.25rem;
-            color: var(--soft);
-            font-size: 0.9rem;
-        }
-
-        .problem-grid,
-        .domain-grid,
-        .business-grid,
-        .team-grid {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .problem-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            margin-top: 2.5rem;
-        }
-
-        .domain-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            margin-top: 2.5rem;
-        }
-
-        .business-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            margin-top: 2.5rem;
-        }
-
-        .team-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            margin-top: 2.5rem;
-        }
-
-        .card {
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 8px;
-            padding: 1.35rem;
-        }
-
-        .card h3 {
-            color: var(--text);
-            font-size: 1.18rem;
-            line-height: 1.15;
-        }
-
-        .card p,
-        .card li {
-            color: var(--muted);
-            font-size: 0.98rem;
-        }
-
-        .card p {
-            margin-top: 0.75rem;
-        }
-
-        .card ul {
-            display: grid;
-            gap: 0.6rem;
-            margin-top: 1rem;
-            padding-left: 1rem;
-        }
-
-        .card.accent-jade {
-            border-color: rgba(84, 210, 181, 0.3);
-        }
-
-        .card.accent-amber {
-            border-color: rgba(244, 190, 98, 0.3);
-        }
-
-        .card.accent-coral {
-            border-color: rgba(240, 111, 95, 0.3);
-        }
-
-        .card.accent-violet {
-            border-color: rgba(185, 147, 255, 0.3);
-        }
-
-        .platform {
-            background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.025), transparent);
-        }
-
-        .pipeline {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0;
-            margin-top: 3rem;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.035);
-        }
-
-        .pipeline-step {
-            position: relative;
-            min-height: 220px;
-            padding: 1.5rem;
-            border-right: 1px solid var(--line);
-        }
-
-        .pipeline-step:last-child {
-            border-right: 0;
-        }
-
-        .step-number {
-            display: inline-flex;
-            width: 34px;
-            height: 34px;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.2rem;
-            border: 1px solid var(--line-strong);
-            border-radius: 999px;
-            color: var(--amber);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .pipeline-step h3 {
-            font-size: 1.25rem;
-        }
-
-        .pipeline-step p {
-            margin-top: 0.75rem;
-            color: var(--muted);
-        }
-
-        .domains {
-            padding-bottom: 3rem;
-        }
-
-        .domain-panel {
-            display: grid;
-            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-            gap: 2rem;
-            align-items: start;
-            margin-top: 2rem;
-            padding: 2rem;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.035);
-        }
-
-        .domain-panel + .domain-panel {
-            margin-top: 1rem;
-        }
-
-        .domain-panel h3 {
-            font-size: clamp(1.5rem, 3vw, 2.4rem);
-            line-height: 1;
-        }
-
-        .domain-panel p {
-            margin-top: 1rem;
-            color: var(--muted);
-        }
-
-        .capability-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-        }
-
-        .capability-tags span {
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            padding: 0.52rem 0.72rem;
-            color: var(--text);
-            background: rgba(255, 255, 255, 0.035);
-            font-size: 0.88rem;
-            font-weight: 700;
-        }
-
-        .security-diagram {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 1rem;
-            margin-top: 2.5rem;
-        }
-
-        .signal-step {
-            min-height: 170px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 1.2rem;
-            background: rgba(255, 255, 255, 0.035);
-        }
-
-        .signal-step span {
-            display: block;
-            margin-bottom: 0.85rem;
-            color: var(--coral);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .signal-step strong {
-            display: block;
-            font-size: 1.1rem;
-            line-height: 1.18;
-        }
-
-        .signal-step p {
-            margin-top: 0.75rem;
-            color: var(--muted);
-            font-size: 0.94rem;
-        }
-
-        .team-card {
-            display: grid;
-            grid-template-columns: 132px minmax(0, 1fr);
-            gap: 1.25rem;
-            align-items: start;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 1.25rem;
-            background: rgba(255, 255, 255, 0.04);
-        }
-
-        .team-card img {
-            width: 132px;
-            height: 132px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid var(--line);
-        }
-
-        .team-card h3 {
-            font-size: 1.3rem;
-        }
-
-        .team-role {
-            margin-top: 0.2rem;
-            color: var(--jade);
-            font-weight: 800;
-        }
-
-        .team-card p {
-            margin-top: 0.75rem;
-            color: var(--muted);
-        }
-
-        .team-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.65rem;
-            margin-top: 1rem;
-        }
-
-        .team-links a {
-            border: 1px solid var(--line);
-            border-radius: 6px;
-            padding: 0.46rem 0.65rem;
-            color: var(--text);
-            font-size: 0.86rem;
-            font-weight: 800;
-        }
-
-        .contact {
-            padding-bottom: 7rem;
-        }
-
-        .contact-panel {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 2rem;
-            align-items: end;
-            border: 1px solid rgba(84, 210, 181, 0.28);
-            border-radius: 8px;
-            padding: clamp(1.5rem, 4vw, 3rem);
-            background:
-                linear-gradient(135deg, rgba(84, 210, 181, 0.12), transparent 46%),
-                rgba(255, 255, 255, 0.04);
-        }
-
-        .contact h2 {
-            max-width: 750px;
-            font-size: clamp(2.2rem, 5vw, 5.4rem);
-            line-height: 0.93;
-            letter-spacing: 0;
-        }
-
-        .contact p {
-            max-width: 650px;
-            margin-top: 1.2rem;
-            color: var(--muted);
-            font-size: 1.08rem;
-        }
-
-        .contact-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            justify-content: flex-end;
-        }
-
-        .contact-email {
-            display: inline-flex;
-            margin-top: 1.1rem;
-            color: var(--jade);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.94rem;
-        }
-
+        /* Footer */
         footer {
-            border-top: 1px solid var(--line);
-            padding: 2rem 1rem;
-            color: var(--soft);
+            margin-top: 3rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
         }
 
-        .footer-inner {
-            width: min(var(--max), 100%);
-            margin: 0 auto;
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Satellite indicator */
+        .sat-indicator {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            margin-left: 0.5rem;
+        }
+
+        .sat-primary {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+        }
+
+        .sat-secondary {
+            background: rgba(255, 204, 0, 0.2);
+            color: var(--warning);
+        }
+
+        /* Multi-Phenomenology Channel State strip */
+        .channel-state {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        @media (max-width: 900px) {
+            .channel-state {
+                grid-template-columns: 1fr;
+            }
+        }
+        .channel-state-title {
+            font-size: 0.95rem;
+            font-weight: 600;
             display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .channel-state-verdict {
+            font-family: 'Space Mono', monospace;
             font-size: 0.9rem;
+            margin-top: 0.4rem;
         }
-
-        @media (max-width: 1040px) {
-            .nav-links {
-                gap: 0.9rem;
-                font-size: 0.86rem;
-            }
-
-            .hero-grid,
-            .domain-panel,
-            .contact-panel {
-                grid-template-columns: 1fr;
-            }
-
-            .system-visual {
-                min-height: 500px;
-            }
-
-            .stats-grid,
-            .pipeline,
-            .business-grid,
-            .security-diagram {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .pipeline-step:nth-child(2) {
-                border-right: 0;
-            }
-
-            .pipeline-step:nth-child(1),
-            .pipeline-step:nth-child(2) {
-                border-bottom: 1px solid var(--line);
-            }
-
-            .contact-actions {
-                justify-content: flex-start;
-            }
+        .channel-state-help {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+            line-height: 1.4;
         }
+        .channel-tiles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+        @media (max-width: 700px) {
+            .channel-tiles { grid-template-columns: 1fr; }
+        }
+        .channel-tile {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-left-width: 3px;
+            border-radius: 4px 6px 6px 4px;
+            padding: 0.75rem 1rem;
+        }
+        .channel-tile.state-ok    { border-left-color: var(--success); }
+        .channel-tile.state-warn  { border-left-color: var(--warning); }
+        .channel-tile.state-alert { border-left-color: var(--danger); }
+        .channel-tile.state-idle  { border-left-color: var(--text-muted); }
+        .channel-tile-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .channel-tile-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+        .channel-tile-state {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            margin-top: 0.2rem;
+        }
+        .state-ok    .channel-tile-state { color: var(--success); }
+        .state-warn  .channel-tile-state { color: var(--warning); }
+        .state-alert .channel-tile-state { color: var(--danger); }
+        .state-idle  .channel-tile-state { color: var(--text-muted); }
 
-        @media (max-width: 780px) {
-            :root {
-                --nav-height: 68px;
-            }
+        /* Staleness: our own published files can freeze while the
+           browser-fetched NOAA charts keep updating, so say so loudly. */
+        .stale-value { color: var(--text-muted) !important; position: relative; }
+        .stale-value::after {
+            content: '!';
+            position: absolute; top: -0.35rem; right: -0.7rem;
+            font-size: 0.6rem; font-weight: 700; color: var(--danger);
+        }
+        .stale-banner {
+            display: none;
+            margin: 0 0 1.5rem 0; padding: 0.85rem 1.1rem;
+            border: 1px solid var(--danger); border-left-width: 4px;
+            border-radius: 6px; background: rgba(255,107,107,0.08);
+            color: var(--danger); font-size: 0.85rem; line-height: 1.5;
+        }
+        .stale-banner.visible { display: block; }
+        .stale-banner strong { font-weight: 700; }
+        .last-update.stale-value { color: var(--danger) !important; }
 
-            .logo img {
-                height: 18px;
-            }
-
-            .hamburger {
-                display: inline-flex;
-            }
-
-            .nav-links {
-                position: fixed;
-                inset: var(--nav-height) 0 auto 0;
-                display: none;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 0;
+        /* Mobile Responsive */
+        @media (max-width: 900px) {
+            nav {
                 padding: 1rem;
-                border-bottom: 1px solid var(--line);
-                background: rgba(8, 9, 12, 0.96);
+                gap: 1rem;
             }
 
-            .nav-links.active {
-                display: flex;
+            .site-name {
+                font-size: 0.9rem;
             }
 
-            .nav-links li {
-                border-bottom: 1px solid var(--line);
+            .nav-links {
+                gap: 1rem;
             }
 
-            .nav-links li:last-child {
-                border-bottom: 0;
+            .container {
+                padding: 80px 1rem 1rem;
             }
 
-            .nav-links a {
-                display: block;
-                padding: 0.95rem 0.2rem;
+            .conditions-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
 
-            .nav-cta {
-                margin-top: 0.8rem;
+            .condition-value {
+                font-size: 1.5rem;
             }
 
-            section {
-                padding: 4.5rem 1rem;
-            }
-
-            .hero {
-                padding-top: 3.2rem;
-            }
-
-            h1 {
-                font-size: clamp(3rem, 16vw, 5.2rem);
-            }
-
-            .system-visual {
-                min-height: 560px;
-            }
-
-            .domain-tag,
-            .data-layer {
-                position: relative;
-                left: auto;
-                right: auto;
-                top: auto;
-                bottom: auto;
-                width: auto;
-                margin: 0.8rem;
-            }
-
-            .orbit-field {
-                opacity: 0.65;
-            }
-
-            .problem-grid,
-            .domain-grid,
-            .stats-grid,
-            .pipeline,
-            .business-grid,
-            .security-diagram,
-            .team-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .pipeline-step,
-            .pipeline-step:nth-child(2) {
-                border-right: 0;
-                border-bottom: 1px solid var(--line);
-            }
-
-            .pipeline-step:last-child {
-                border-bottom: 0;
-            }
-
-            .domain-panel {
-                padding: 1.2rem;
-            }
-
-            .team-card {
-                grid-template-columns: 1fr;
-            }
-
-            .team-card img {
+            .sdo-stats {
                 width: 100%;
-                height: auto;
-                aspect-ratio: 1 / 1;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .sdo-stat {
+                margin-bottom: 0;
+            }
+
+            .panel-controls {
+                flex-direction: column;
+                align-items: flex-start;
             }
         }
     </style>
 </head>
 <body>
-    <nav>
-        <div class="nav-inner">
-            <a href="/" class="logo" aria-label="Orbit Axiom Systems home">
-                <img src="ORBITAXIOM_LOGO_filled_cropped.png" alt="Orbit Axiom Systems">
-                <span>Orbit Axiom Systems</span>
-            </a>
-
-            <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#platform">Platform</a></li>
-                <li><a href="#earth-orbit">Earth Orbit</a></li>
-                <li><a href="#lunar">Lunar</a></li>
-                <li><a href="#security">National Security</a></li>
-                <li><a href="/dashboard">Dashboard</a></li>
-                <li><a href="#team">Team</a></li>
-                <li><a href="#contact" class="nav-cta">Investor Brief</a></li>
-            </ul>
-        </div>
+    <nav aria-label="Main navigation">
+        <a href="/" class="site-name">Fadil Inceoglu</a>
+        <ul class="nav-links">
+            <li><a href="/" aria-current="page">Dashboard</a></li>
+            <li><a href="mailto:fadil.inceoglu@gmail.com">Contact</a></li>
+        </ul>
     </nav>
 
-    <main>
-        <section class="hero">
-            <div class="hero-grid">
-                <div>
-                    <div class="hero-kicker"><span></span><span>Space Environment Intelligence</span></div>
-                    <h1>The local intelligence layer for <span>space operations</span></h1>
-                    <p class="hero-copy">Orbit Axiom builds modular sensing nodes and software for radiation, magnetic-field, plasma, GNSS TEC/scintillation, and lunar dust awareness across Earth orbit, cislunar space, and the lunar surface.</p>
-                    <div class="hero-actions">
-                        <a href="#contact" class="btn btn-primary">Request Investor Brief</a>
-                        <a href="#contact" class="btn btn-secondary">Discuss Mission Pilot</a>
-                    </div>
-                    <div class="proof-line" aria-label="Company proof points">
-                        <span>GOES-R</span>
-                        <span>DSCOVR</span>
-                        <span>SWFO-L1</span>
-                        <span>NOAA / NASA instrumentation</span>
-                    </div>
-                </div>
+    <main class="container" id="dashboard">
+        <!-- Header -->
+        <div class="page-header">
+            <h1 class="page-title">Space Weather Dashboard</h1>
+            <p class="page-subtitle">Real-time monitoring from Sun to Earth</p>
+            <p class="last-update" id="lastUpdate">Loading...</p>
+        </div>
 
-                <div class="system-visual" aria-label="Orbit Axiom sensing network diagram">
-                    <div class="orbit-field">
-                        <div class="planet"></div>
-                        <div class="orbit-ring orbit-a"></div>
-                        <div class="orbit-ring orbit-b"></div>
-                        <div class="orbit-ring orbit-c"></div>
-                        <div class="node node-a"></div>
-                        <div class="node node-b"></div>
-                        <div class="node node-c"></div>
-                    </div>
+        <div class="stale-banner" id="staleBanner"></div>
 
-                    <div class="domain-tag tag-earth">
-                        <strong>Earth Orbit</strong>
-                        <span>Radiation, plasma, MAG, GNSS TEC and scintillation products.</span>
-                    </div>
-                    <div class="domain-tag tag-cislunar">
-                        <strong>Cislunar</strong>
-                        <span>Local context for lunar orbiting assets and upstream warning.</span>
-                    </div>
-                    <div class="domain-tag tag-surface">
-                        <strong>Lunar Surface</strong>
-                        <span>Dust, charging, radiation, and field awareness for surface systems.</span>
-                    </div>
-                    <div class="data-layer">
-                        <strong>API / Alerts / Mission Hooks</strong>
-                        <div class="data-lines" aria-hidden="true">
-                            <div class="data-line"><span style="width: 86%;"></span></div>
-                            <div class="data-line"><span style="width: 64%;"></span></div>
-                            <div class="data-line"><span style="width: 76%;"></span></div>
-                            <div class="data-line"><span style="width: 52%;"></span></div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Current Conditions -->
+        <div class="conditions-grid">
+            <div class="condition-card">
+                <div class="condition-label">Solar Wind Speed</div>
+                <div class="condition-value" id="speedValue">--</div>
+                <div class="condition-unit">km/s</div>
             </div>
-        </section>
+            <div class="condition-card">
+                <div class="condition-label">Proton Density</div>
+                <div class="condition-value" id="densityValue">--</div>
+                <div class="condition-unit">p/cm³</div>
+            </div>
+            <div class="condition-card">
+                <div class="condition-label">IMF Bt</div>
+                <div class="condition-value" id="btValue">--</div>
+                <div class="condition-unit">nT</div>
+            </div>
+            <div class="condition-card">
+                <div class="condition-label">IMF Bz</div>
+                <div class="condition-value" id="bzValue">--</div>
+                <div class="condition-unit">nT</div>
+            </div>
+            <div class="condition-card">
+                <div class="condition-label">GOES Hp</div>
+                <div class="condition-value" id="hpValue">--</div>
+                <div class="condition-unit">nT</div>
+            </div>
+            <div class="condition-card">
+                <div class="condition-label">Coronal Holes</div>
+                <div class="condition-value value-normal" id="chValue">--</div>
+                <div class="condition-unit">detected</div>
+            </div>
+            <div class="condition-card">
+                <div class="condition-label">Active Regions</div>
+                <div class="condition-value value-elevated" id="arValue">--</div>
+                <div class="condition-unit">detected</div>
+            </div>
+        </div>
 
-        <div class="stats-strip">
-            <div class="stats-grid">
-                <div class="stat">
-                    <span class="stat-value">14,200</span>
-                    <span class="stat-label">functioning satellites in orbit today</span>
+        <!-- Multi-Phenomenology Channel State -->
+        <div class="channel-state">
+            <div>
+                <div class="channel-state-title">🛰️ Multi-Phenomenology Channel State</div>
+                <div class="channel-state-verdict" id="channelVerdict">— awaiting data —</div>
+                <div class="channel-state-help">Two physically independent channels — solar wind and geomagnetic. When both deviate from quiet baselines together, the system flags a multi-channel anomaly.</div>
+            </div>
+            <div class="channel-tiles">
+                <div class="channel-tile state-idle" id="tileBz">
+                    <div class="channel-tile-label">IMF Bz · L1</div>
+                    <div class="channel-tile-value" id="tileBzValue">— <span style="font-size:0.7rem;color:var(--text-muted)">nT</span></div>
+                    <div class="channel-tile-state" id="tileBzState">idle</div>
                 </div>
-                <div class="stat">
-                    <span class="stat-value">$230.6M</span>
-                    <span class="stat-label">Space Weather Next L1 spacecraft order</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-value">15</span>
-                    <span class="stat-label">planned CLPS lunar deliveries by 2028</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-value">Commercial</span>
-                    <span class="stat-label">first flight node — pre-seed round in progress</span>
+                <div class="channel-tile state-idle" id="tileHp">
+                    <div class="channel-tile-label">GOES Hp · GEO</div>
+                    <div class="channel-tile-value" id="tileHpValue">— <span style="font-size:0.7rem;color:var(--text-muted)">nT</span></div>
+                    <div class="channel-tile-state" id="tileHpState">idle</div>
                 </div>
             </div>
         </div>
 
-        <section id="problem">
-            <div class="container">
-                <span class="section-kicker">The Missing Layer</span>
-                <h2 class="section-title">Space operations still infer local risk from distant measurements</h2>
-                <p class="section-copy">The operating environment changes locally. Spacecraft, lunar systems, and national-security missions need situational awareness where assets actually operate, not only post-event reconstruction from sparse reference sensors.</p>
-
-                <div class="problem-grid">
-                    <article class="card accent-coral">
-                        <h3>Radiation and particles</h3>
-                        <p>Exposure, lifetime, anomaly diagnosis, and mission timing depend on local particle conditions and changing radiation context.</p>
-                    </article>
-                    <article class="card accent-jade">
-                        <h3>Plasma and magnetic fields</h3>
-                        <p>Charging, safing, instrument context, and geospace coupling require measurements close to the mission, not only upstream references.</p>
-                    </article>
-                    <article class="card accent-amber">
-                        <h3>GNSS TEC and scintillation</h3>
-                        <p>Ionospheric structure affects communications, navigation, and anomaly awareness for commercial, civil, and national-security workflows.</p>
-                    </article>
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- L1 Solar Wind -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">☀️ L1 Solar Wind</div>
+                        <div class="panel-subtitle">DSCOVR / ACE at Lagrange Point 1</div>
+                    </div>
+                    <div class="time-selector" id="l1TimeSelector">
+                        <button class="time-btn" data-hours="6">6H</button>
+                        <button class="time-btn active" data-hours="24">24H</button>
+                        <button class="time-btn" data-hours="72">3D</button>
+                        <button class="time-btn" data-hours="168">7D</button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div id="l1Chart" class="chart-container">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Loading L1 data...
+                        </div>
+                    </div>
                 </div>
             </div>
-        </section>
 
-        <section class="platform" id="platform">
-            <div class="container">
-                <span class="section-kicker">Platform</span>
-                <h2 class="section-title">Hardware opens the door. Workflow becomes the moat.</h2>
-                <p class="section-copy">Orbit Axiom is a sensing-data-software stack. Reusable flight electronics feed a calibrated environment data layer, which feeds software products that become part of mission operations.</p>
-
-                <div class="pipeline">
-                    <article class="pipeline-step">
-                        <span class="step-number">01</span>
-                        <h3>Sense</h3>
-                        <p>Flight nodes and hosted payload integrations collect local radiation, magnetic-field, plasma, GNSS, and dust signals.</p>
-                    </article>
-                    <article class="pipeline-step">
-                        <span class="step-number">02</span>
-                        <h3>Fuse</h3>
-                        <p>Calibration, event context, and cross-sensor validation turn raw measurements into usable environment intelligence.</p>
-                    </article>
-                    <article class="pipeline-step">
-                        <span class="step-number">03</span>
-                        <h3>Deliver</h3>
-                        <p>APIs, dashboards, alerts, and historical datasets bring the environment into operator and developer workflows.</p>
-                    </article>
-                    <article class="pipeline-step">
-                        <span class="step-number">04</span>
-                        <h3>Act</h3>
-                        <p>Mission software hooks support planning, safing, autonomy, early warning, and anomaly investigation.</p>
-                    </article>
+            <!-- GOES Magnetometer -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">
+                            🛰️ GOES Magnetometer
+                            <span class="sat-indicator sat-primary" id="primarySat">G--</span>
+                            <span class="sat-indicator sat-secondary" id="secondarySat">G--</span>
+                        </div>
+                        <div class="panel-subtitle">Geostationary Hp Component</div>
+                    </div>
+                    <div class="panel-controls">
+                        <div class="time-selector" id="goesTimeSelector">
+                            <button class="time-btn active" data-hours="6">6H</button>
+                            <button class="time-btn" data-hours="24">24H</button>
+                            <button class="time-btn" data-hours="72">3D</button>
+                            <button class="time-btn" data-hours="168">7D</button>
+                        </div>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="toggleHp" checked>
+                                <span class="color-dot" style="background: #ff69b4;"></span>
+                                Hp
+                            </label>
+                            <label class="toggle-label">
+                                <input type="checkbox" id="toggleHe">
+                                <span class="color-dot" style="background: #87ceeb;"></span>
+                                He
+                            </label>
+                            <label class="toggle-label">
+                                <input type="checkbox" id="toggleHn">
+                                <span class="color-dot" style="background: #98fb98;"></span>
+                                Hn
+                            </label>
+                            <label class="toggle-label">
+                                <input type="checkbox" id="toggleTotal" checked>
+                                <span class="color-dot" style="background: #ffd700;"></span>
+                                Total
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div id="goesChart" class="chart-container">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Loading GOES data...
+                        </div>
+                    </div>
                 </div>
             </div>
-        </section>
 
-        <section class="domains" id="earth-orbit">
-            <div class="container">
-                <span class="section-kicker">Operating Domains</span>
-                <h2 class="section-title">One core stack. Multiple mission front ends.</h2>
-                <p class="section-copy">The same sensing and data model expands across domains because the causal problem is the same: local environment signals change mission decisions.</p>
-
-                <article class="domain-panel">
+            <!-- SDO Solar Monitor -->
+            <div class="panel sdo-panel">
+                <div class="panel-header">
                     <div>
-                        <h3>Earth-orbit nodes for SWx and ionospheric anomaly awareness</h3>
-                        <p>Hosted payloads create the fastest path to first data, pilots, and software subscriptions.</p>
+                        <div class="panel-title">🌞 Solar Disk Monitor</div>
+                        <div class="panel-subtitle">SDO AIA/HMI - Coronal Holes & Active Regions</div>
                     </div>
-                    <div>
-                        <div class="capability-tags">
-                            <span>Radiation / particles</span>
-                            <span>Magnetic field</span>
-                            <span>Plasma</span>
-                            <span>GNSS TEC</span>
-                            <span>Scintillation</span>
-                            <span>Operator alerts</span>
-                        </div>
-                        <div class="domain-grid">
-                            <article class="card">
-                                <h3>Commercial operations</h3>
-                                <p>Spacecraft anomaly context, communications and navigation disruption awareness, and API feeds for operational teams.</p>
-                            </article>
-                            <article class="card">
-                                <h3>Government workflows</h3>
-                                <p>Local environment data for launch context, civil space weather services, mission assurance, and early anomaly cueing.</p>
-                            </article>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="domain-panel" id="lunar">
-                    <div>
-                        <h3>Local context for lunar and cislunar infrastructure</h3>
-                        <p>As lunar operations become repeatable, local environment awareness shifts from science payload to mission infrastructure.</p>
-                    </div>
-                    <div>
-                        <div class="capability-tags">
-                            <span>Radiation</span>
-                            <span>Plasma</span>
-                            <span>Magnetic field</span>
-                            <span>Magnetotail context</span>
-                            <span>Surface operations</span>
-                        </div>
-                        <div class="domain-grid">
-                            <article class="card">
-                                <h3>Lunar orbit</h3>
-                                <p>Gateway, landers, and lunar orbiting assets need local context for radiation, charging, and field conditions.</p>
-                            </article>
-                            <article class="card">
-                                <h3>Lunar surface</h3>
-                                <p>Habitats, rovers, suits, seals, optics, radiators, and solar arrays feel the environment directly.</p>
-                            </article>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="domain-panel">
-                    <div>
-                        <h3>Dust is the fourth lunar signal</h3>
-                        <p>Keep the tri-sensor core. Add rover-mounted dust sensing as the lunar front end for charge, adhesion, ingress, and contamination context.</p>
-                    </div>
-                    <div>
-                        <div class="capability-tags">
-                            <span>Dust adhesion</span>
-                            <span>Electrostatic charge</span>
-                            <span>EVA timing</span>
-                            <span>Rover maintenance</span>
-                            <span>Habitat protection</span>
-                        </div>
-                        <div class="domain-grid">
-                            <article class="card">
-                                <h3>Protect hardware</h3>
-                                <p>Seals, optics, solar arrays, radiators, and mobility systems need local dust-risk context.</p>
-                            </article>
-                            <article class="card">
-                                <h3>Protect crew</h3>
-                                <p>Surface environment intelligence supports EVA planning, ingress control, and contamination-aware operations.</p>
-                            </article>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section id="security">
-            <div class="container">
-                <span class="section-kicker">National Security</span>
-                <h2 class="section-title">Environment intelligence for contested-domain awareness</h2>
-                <p class="section-copy">GNSS TEC and scintillation monitoring, combined with plasma, magnetic-field, and far-ultraviolet sensing, delivers multi-phenomenology ionospheric and electromagnetic anomaly awareness for communications, navigation, launch, missile-defense, and contested-domain workflows. Orbit Axiom measures environmental signals through physically independent channels and delivers calibrated context for early warning, attribution, and mission assurance.</p>
-
-                <div class="security-diagram">
-                    <article class="signal-step">
-                        <span>Signal</span>
-                        <strong>Ionospheric and electromagnetic disturbance</strong>
-                        <p>High-energy atmospheric and space events leave measurable structure across multiple sensing channels.</p>
-                    </article>
-                    <article class="signal-step">
-                        <span>Measure</span>
-                        <strong>Multi-phenomenology signature</strong>
-                        <p>GNSS, plasma, magnetic-field, and FUV front ends track signal behavior relevant to navigation, communications, and contested-domain operations.</p>
-                    </article>
-                    <article class="signal-step">
-                        <span>Fuse</span>
-                        <strong>Cross-channel attribution</strong>
-                        <p>Physically independent channels separate environmental background from operational anomalies, supporting discrimination and attribution that no single sensing modality can deliver alone.</p>
-                    </article>
-                    <article class="signal-step">
-                        <span>Deliver</span>
-                        <strong>Calibrated cueing</strong>
-                        <p>Alert feeds, API hooks, and mission-software integration without exposing sensitive operational assumptions.</p>
-                    </article>
+                    <span class="last-update" id="sdoUpdate">--</span>
                 </div>
-            </div>
-        </section>
-
-        <section id="business">
-            <div class="container">
-                <span class="section-kicker">Venture Logic</span>
-                <h2 class="section-title">Reusable hardware on the front end. Recurring data on the back end.</h2>
-                <p class="section-copy">The same electronics and data model create several revenue layers: flight hardware, hosted integrations, data subscriptions, software access, and government pilots.</p>
-
-                <div class="business-grid">
-                    <article class="card accent-jade">
-                        <h3>Hardware and integration</h3>
-                        <p>Flight units, hosted payload packages, and mission-specific configurations.</p>
-                    </article>
-                    <article class="card accent-amber">
-                        <h3>Data subscriptions</h3>
-                        <p>Environment feeds, alerts, and historical datasets for operators and civil users.</p>
-                    </article>
-                    <article class="card accent-violet">
-                        <h3>API and software</h3>
-                        <p>Dashboard seats, developer access, mission hooks, autonomy inputs, and analytics.</p>
-                    </article>
-                    <article class="card accent-coral">
-                        <h3>Government programs</h3>
-                        <p>Pilots, hosted demos, payload opportunities, and commercial data buys.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section id="team">
-            <div class="container">
-                <span class="section-kicker">Team</span>
-                <h2 class="section-title">The physics-to-hardware execution pair</h2>
-                <p class="section-copy">Orbit Axiom is built by founders who have worked inside the instrumentation and operations context that today protects space assets.</p>
-
-                <div class="team-grid">
-                    <article class="team-card">
-                        <img src="me_with_charlie.jpg" alt="Dr. Fadil Inceoglu">
-                        <div>
-                            <h3>Dr. Fadil Inceoglu</h3>
-                            <div class="team-role">Co-Founder and CEO</div>
-                            <p>NOAA / NCEI and CIRES-CU Boulder space physicist with 25+ publications, NASA / NSF grant experience, and operational algorithms for GOES satellite data.</p>
-                            <div class="team-links">
-                                <a href="founder/fadil.html">Full CV</a>
-                                <a href="https://scholar.google.com/citations?user=i0OgfagAAAAJ&hl=en&oi=ao" target="_blank" rel="noopener">Scholar</a>
-                                <a href="https://www.linkedin.com/in/fadil-inceoglu/" target="_blank" rel="noopener">LinkedIn</a>
+                <div class="panel-content">
+                    <div class="sdo-content">
+                        <div class="sdo-image-wrapper">
+                            <img id="sdoImage" src="/data/sdo_dashboard.jpg" alt="SDO Solar Dashboard"
+                                 onerror="this.src='https://via.placeholder.com/800x400/1a1a24/606070?text=SDO+Image+Loading...'">
+                        </div>
+                        <div class="sdo-stats">
+                            <div class="sdo-stat">
+                                <div class="sdo-stat-value" id="chCount">--</div>
+                                <div class="sdo-stat-label">Coronal Holes</div>
+                            </div>
+                            <div class="sdo-stat">
+                                <div class="sdo-stat-value" id="arCount">--</div>
+                                <div class="sdo-stat-label">Active Regions</div>
                             </div>
                         </div>
-                    </article>
-
-                    <article class="team-card">
-                        <img src="paul.png" alt="Dr. Paul Loto'aniu">
-                        <div>
-                            <h3>Dr. Paul Loto'aniu</h3>
-                            <div class="team-role">Co-Founder and Chief Scientist</div>
-                            <p>15+ years leading NASA-NOAA space weather instruments, including GOES-R, DSCOVR, SWFO-L1, and a NASA-JPL magnetometer development program.</p>
-                            <div class="team-links">
-                                <a href="founder/paul.html">Full CV</a>
-                                <a href="https://www.linkedin.com/in/dr-paul-lotoaniu-b49582340/" target="_blank" rel="noopener">LinkedIn</a>
-                            </div>
-                        </div>
-                    </article>
+                    </div>
                 </div>
             </div>
-        </section>
 
-        <section class="contact" id="contact">
-            <div class="container">
-                <div class="contact-panel">
+            <!-- Event Detections -->
+            <div class="panel alerts-panel">
+                <div class="panel-header">
                     <div>
-                        <span class="section-kicker">First Node</span>
-                        <h2>First flight node. First owned dataset. First operating layer.</h2>
-                        <p>Orbit Axiom is preparing a modular flight node and the data platform around it. We are building toward hosted payload demonstrations, early customer pilots, and lunar follow-on deployments.</p>
-                        <a href="#" class="contact-email" id="contact-email"></a>
-                    </div>
-                    <div class="contact-actions">
-                        <a href="#" class="btn btn-primary contact-mail-link">Request Investor Brief</a>
-                        <a href="#" class="btn btn-secondary contact-mail-link">Discuss Mission Pilot</a>
+                        <div class="panel-title">⚡ Event Detections</div>
+                        <div class="panel-subtitle">IP Shocks & Storm Sudden Commencements</div>
                     </div>
                 </div>
+                <div class="panel-content" id="alertsContainer">
+                    <div class="no-alerts">No significant events detected recently</div>
+                </div>
             </div>
-        </section>
+        </div>
+
+        <footer>
+            <p>Data: <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA SWPC</a> |
+               <a href="https://sdo.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA SDO</a> |
+               <a href="https://jsoc.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford JSOC</a></p>
+            <p style="margin-top: 0.5rem;">Fadil Inceoglu · <a href="mailto:fadil.inceoglu@gmail.com">fadil.inceoglu@gmail.com</a></p>
+        </footer>
     </main>
 
-    <footer>
-        <div class="footer-inner">
-            <span>Orbit Axiom Systems</span>
-            <span>Copyright 2026. All rights reserved.</span>
-        </div>
-    </footer>
-
     <script>
-        const hamburger = document.getElementById('hamburger');
-        const navLinks = document.getElementById('navLinks');
+        // Configuration
+        const CONFIG = {
+            // Data from our own repo (updated by Cloud Functions)
+            sdoImageUrl: '/data/sdo_dashboard.jpg',
+            sdoMetadataUrl: '/data/sdo_metadata.json',
+            spaceWeatherUrl: '/data/space_weather.json',
 
-        hamburger.addEventListener('click', () => {
-            const isOpen = navLinks.classList.toggle('active');
-            hamburger.classList.toggle('active', isOpen);
-            hamburger.setAttribute('aria-expanded', String(isOpen));
-            document.body.style.overflow = isOpen ? 'hidden' : '';
-        });
+            // NOAA SWPC direct endpoints for time series
+            noaaPlasmaUrl: 'https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json',
+            noaaMagUrl: 'https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json',
+            noaaInstrumentUrl: 'https://services.swpc.noaa.gov/json/goes/instrument-sources.json',
 
-        navLinks.querySelectorAll('a').forEach((link) => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                hamburger.classList.remove('active');
-                hamburger.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
+            refreshInterval: 60000, // 1 minute
+        };
+
+        // GOES data URLs (will be set after fetching instrument sources)
+        let goesUrls = {
+            primary: null,
+            secondary: null,
+            primarySat: null,
+            secondarySat: null,
+        };
+
+        // Plotly layout for dark theme
+        const darkLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(26,26,36,0.5)',
+            font: { color: '#a0a0b0', size: 11, family: 'Instrument Sans' },
+            margin: { l: 50, r: 20, t: 10, b: 40 },
+            xaxis: {
+                gridcolor: 'rgba(255,255,255,0.05)',
+                linecolor: 'rgba(255,255,255,0.1)',
+                tickformat: '%m/%d %H:%M',
+            },
+            yaxis: {
+                gridcolor: 'rgba(255,255,255,0.05)',
+                linecolor: 'rgba(255,255,255,0.1)',
+            },
+            showlegend: true,
+            legend: {
+                orientation: 'h',
+                y: 1.15,
+                x: 0.5,
+                xanchor: 'center',
+                font: { size: 10 }
+            },
+            hovermode: 'x unified',
+        };
+
+        const plotConfig = {
+            responsive: true,
+            displayModeBar: true,
+            modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
+            displaylogo: false,
+        };
+
+        // State
+        let l1Hours = 24;
+        let goesHours = 6;
+        let plasmaData = [];
+        let magData = [];
+        let goesPrimaryData = [];
+        let goesSecondaryData = [];
+
+        // Channel-state thresholds for the multi-phenomenology fusion view.
+        // These are dashboard-only heuristics, not detection-grade.
+        const CHANNEL_THRESHOLDS = {
+            bz:  { warn: -5,  alert: -10 },   // southward IMF Bz (nT)
+            hp:  { warn: 25,  alert: 50 },    // |Hp - 100 nT| deviation (nT)
+        };
+
+        // --- Data freshness -------------------------------------------------
+        // The solar-wind and GOES charts are fetched from NOAA by the browser
+        // and are always current. The SDO image, CH/AR counts and detections
+        // come from files our Cloud Functions publish to this repo, and those
+        // can freeze without any visible symptom. Track their real publish
+        // time and surface it, rather than stamping the page with Date.now().
+        const STALE_AFTER_MS = 2 * 60 * 60 * 1000;   // SDO publishes hourly
+        let oasPublishedAt = null;   // Date of newest published_at we have seen
+
+        // Our JSON carries both tz-aware ('...Z') and naive timestamps; treat
+        // the naive ones as UTC instead of letting Date() assume local time.
+        function parseUtc(v) {
+            if (!v) return null;
+            const s = /[Zz]|[+-]\d{2}:?\d{2}$/.test(v) ? v : v + 'Z';
+            const d = new Date(s);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function formatAge(ms) {
+            const min = Math.round(ms / 60000);
+            if (min < 1)  return 'just now';
+            if (min < 60) return min + ' min old';
+            const hr = Math.round(min / 60);
+            if (hr < 48)  return hr + ' h old';
+            return Math.round(hr / 24) + ' days old';
+        }
+
+        function utcStamp(d) {
+            return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+        }
+
+        function markStale(id, isStale) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('stale-value', isStale);
+        }
+
+        // Component visibility
+        let showComponents = {
+            Hp: true,
+            He: false,
+            Hn: false,
+            total: true,
+        };
+
+        // Fetch GOES instrument sources to determine primary/secondary
+        async function fetchGoesInstruments() {
+            try {
+                const response = await fetch(CONFIG.noaaInstrumentUrl);
+                const data = await response.json();
+                const latest = data[0];
+
+                const primarySat = latest.magnetometers.primary;
+                const secondarySat = latest.magnetometers.secondary;
+
+                goesUrls.primarySat = primarySat;
+                goesUrls.secondarySat = secondarySat;
+                goesUrls.primary = `https://services.swpc.noaa.gov/json/goes/primary/magnetometers-7-day.json`;
+                goesUrls.secondary = `https://services.swpc.noaa.gov/json/goes/secondary/magnetometers-7-day.json`;
+
+                // Update UI
+                document.getElementById('primarySat').textContent = `G${primarySat} (P)`;
+                document.getElementById('secondarySat').textContent = `G${secondarySat} (S)`;
+
+                return { primary: primarySat, secondary: secondarySat };
+            } catch (error) {
+                console.error('Error fetching GOES instruments:', error);
+                // Fallback
+                goesUrls.primary = 'https://services.swpc.noaa.gov/json/goes/primary/magnetometers-7-day.json';
+                goesUrls.secondary = 'https://services.swpc.noaa.gov/json/goes/secondary/magnetometers-7-day.json';
+                return null;
+            }
+        }
+
+        // Fetch functions
+        async function fetchPlasmaData() {
+            try {
+                const response = await fetch(CONFIG.noaaPlasmaUrl);
+                const data = await response.json();
+                // NOAA RTSW feed: array of per-record objects with multiple
+                // interleaved spacecraft (IMAP/ACE/SOLAR1) marked by `active`.
+                // Keep the operational-primary source, then sort chronologically.
+                const activeP = data.filter(r => r.active);
+                const rowsP = activeP.length ? activeP : data;
+                plasmaData = rowsP.map(r => ({
+                    time: new Date(r.time_tag),
+                    density: parseFloat(r.proton_density),
+                    speed: parseFloat(r.proton_speed),
+                    temperature: parseFloat(r.proton_temperature),
+                })).filter(d => !isNaN(d.speed) && d.speed > 0)
+                   .sort((a, b) => a.time - b.time);
+                return plasmaData;
+            } catch (error) {
+                console.error('Error fetching plasma data:', error);
+                return [];
+            }
+        }
+
+        async function fetchMagData() {
+            try {
+                const response = await fetch(CONFIG.noaaMagUrl);
+                const data = await response.json();
+                const activeM = data.filter(r => r.active);
+                const rowsM = activeM.length ? activeM : data;
+                magData = rowsM.map(r => ({
+                    time: new Date(r.time_tag),
+                    bx: parseFloat(r.bx_gsm),
+                    by: parseFloat(r.by_gsm),
+                    bz: parseFloat(r.bz_gsm),
+                    bt: parseFloat(r.bt),
+                })).filter(d => !isNaN(d.bt))
+                   .sort((a, b) => a.time - b.time);
+                return magData;
+            } catch (error) {
+                console.error('Error fetching mag data:', error);
+                return [];
+            }
+        }
+
+        async function fetchGoesData() {
+            try {
+                const [primaryRes, secondaryRes] = await Promise.all([
+                    fetch(goesUrls.primary),
+                    fetch(goesUrls.secondary),
+                ]);
+
+                const primaryJson = await primaryRes.json();
+                const secondaryJson = await secondaryRes.json();
+
+                goesPrimaryData = primaryJson.map(row => ({
+                    time: new Date(row.time_tag),
+                    Hp: parseFloat(row.Hp),
+                    He: parseFloat(row.He),
+                    Hn: parseFloat(row.Hn),
+                    total: parseFloat(row.total),
+                    satellite: goesUrls.primarySat,
+                })).filter(d => !isNaN(d.Hp));
+
+                goesSecondaryData = secondaryJson.map(row => ({
+                    time: new Date(row.time_tag),
+                    Hp: parseFloat(row.Hp),
+                    He: parseFloat(row.He),
+                    Hn: parseFloat(row.Hn),
+                    total: parseFloat(row.total),
+                    satellite: goesUrls.secondarySat,
+                })).filter(d => !isNaN(d.Hp));
+
+                return { primary: goesPrimaryData, secondary: goesSecondaryData };
+            } catch (error) {
+                console.error('Error fetching GOES data:', error);
+                return { primary: [], secondary: [] };
+            }
+        }
+
+        async function fetchOurData() {
+            try {
+                const [sdoRes, swRes] = await Promise.allSettled([
+                    fetch(CONFIG.sdoMetadataUrl + '?t=' + Date.now()),
+                    fetch(CONFIG.spaceWeatherUrl + '?t=' + Date.now()),
+                ]);
+
+                oasPublishedAt = null;
+
+                if (sdoRes.status === 'fulfilled' && sdoRes.value.ok) {
+                    const sdo = await sdoRes.value.json();
+                    document.getElementById('chCount').textContent = sdo.coronal_holes || '--';
+                    document.getElementById('arCount').textContent = sdo.active_regions || '--';
+                    document.getElementById('chValue').textContent = sdo.coronal_holes || '--';
+                    document.getElementById('arValue').textContent = sdo.active_regions || '--';
+
+                    const pub = parseUtc(sdo.published_at) || parseUtc(sdo.timestamp);
+                    if (pub && (!oasPublishedAt || pub > oasPublishedAt)) oasPublishedAt = pub;
+
+                    const obs = parseUtc(sdo.timestamp);
+                    if (obs) {
+                        // Full date, not just time-of-day: a six-week-old frame
+                        // must not be able to read as 'this afternoon'.
+                        const age = Date.now() - obs.getTime();
+                        const el = document.getElementById('sdoUpdate');
+                        el.textContent = utcStamp(obs) + ' · ' + formatAge(age);
+                        el.classList.toggle('stale-value', age > STALE_AFTER_MS);
+                    }
+                }
+
+                if (swRes.status === 'fulfilled' && swRes.value.ok) {
+                    const sw = await swRes.value.json();
+                    updateAlerts(sw.detections || {});
+                    const pub = parseUtc(sw.published_at) || parseUtc(sw.timestamp);
+                    if (pub && (!oasPublishedAt || pub > oasPublishedAt)) oasPublishedAt = pub;
+                }
+            } catch (error) {
+                console.error('Error fetching our data:', error);
+            }
+        }
+
+        function filterByHours(data, hours) {
+            const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000);
+            return data.filter(d => d.time >= cutoff);
+        }
+
+        function updateConditions() {
+            if (plasmaData.length > 0) {
+                const latest = plasmaData[plasmaData.length - 1];
+
+                const speedEl = document.getElementById('speedValue');
+                speedEl.textContent = latest.speed.toFixed(0);
+                speedEl.className = 'condition-value ' +
+                    (latest.speed > 600 ? 'value-high' : latest.speed > 450 ? 'value-elevated' : 'value-normal');
+
+                const densityEl = document.getElementById('densityValue');
+                densityEl.textContent = latest.density.toFixed(1);
+                densityEl.className = 'condition-value ' +
+                    (latest.density > 15 ? 'value-high' : latest.density > 8 ? 'value-elevated' : 'value-normal');
+            }
+
+            if (magData.length > 0) {
+                const latest = magData[magData.length - 1];
+
+                const btEl = document.getElementById('btValue');
+                btEl.textContent = latest.bt.toFixed(1);
+                btEl.className = 'condition-value ' +
+                    (latest.bt > 15 ? 'value-high' : latest.bt > 8 ? 'value-elevated' : 'value-normal');
+
+                const bzEl = document.getElementById('bzValue');
+                bzEl.textContent = latest.bz.toFixed(1);
+                bzEl.className = 'condition-value ' +
+                    (latest.bz < -10 ? 'value-high' : latest.bz < -5 ? 'value-elevated' : 'value-normal');
+            }
+
+            if (goesPrimaryData.length > 0) {
+                const latest = goesPrimaryData[goesPrimaryData.length - 1];
+                document.getElementById('hpValue').textContent = latest.Hp.toFixed(1);
+            }
+
+            updateChannelState();
+            updateFreshness();
+        }
+
+        // Report the real age of our published data. Previously this printed
+        // new Date(), i.e. the browser clock, so the page claimed to be fresh
+        // no matter how long publishing had been broken.
+        function updateFreshness() {
+            const stampEl  = document.getElementById('lastUpdate');
+            const bannerEl = document.getElementById('staleBanner');
+            const age   = oasPublishedAt ? Date.now() - oasPublishedAt.getTime() : null;
+            const stale = (age === null) || (age > STALE_AFTER_MS);
+
+            ['chValue', 'arValue', 'chCount', 'arCount'].forEach(id => markStale(id, stale));
+            stampEl.classList.toggle('stale-value', stale);
+
+            if (age === null) {
+                stampEl.textContent = 'Solar-disk data unavailable · live NOAA charts below are current';
+                bannerEl.classList.add('visible');
+                bannerEl.innerHTML =
+                    '<strong>Solar-disk feed unavailable.</strong> Coronal-hole and active-region ' +
+                    'counts and the SDO image could not be loaded. The solar-wind and GOES charts ' +
+                    'below are fetched live from NOAA and are unaffected.';
+                return;
+            }
+
+            stampEl.textContent = 'Solar-disk data ' + formatAge(age) +
+                ' (published ' + utcStamp(oasPublishedAt) + ') · NOAA charts live';
+
+            if (stale) {
+                bannerEl.classList.add('visible');
+                bannerEl.innerHTML =
+                    '<strong>Solar-disk data is ' + formatAge(age) + '.</strong> Last published ' +
+                    utcStamp(oasPublishedAt) + '. The SDO image, coronal-hole and active-region ' +
+                    'counts and event detections below are from that time, not now. The solar-wind ' +
+                    'and GOES charts are fetched live from NOAA and remain current.';
+            } else {
+                bannerEl.classList.remove('visible');
+                bannerEl.innerHTML = '';
+            }
+        }
+
+        function classifyChannel(value, thresholds, comparator) {
+            // comparator: 'less' (more-negative is worse) or 'abs' (larger magnitude is worse)
+            if (value == null || isNaN(value)) return 'idle';
+            if (comparator === 'less') {
+                if (value <= thresholds.alert) return 'alert';
+                if (value <= thresholds.warn)  return 'warn';
+                return 'ok';
+            }
+            const m = Math.abs(value);
+            if (m >= thresholds.alert) return 'alert';
+            if (m >= thresholds.warn)  return 'warn';
+            return 'ok';
+        }
+
+        function applyTileState(tileId, valueId, stateId, value, unit, fmt, state) {
+            const tile  = document.getElementById(tileId);
+            const valEl = document.getElementById(valueId);
+            const stEl  = document.getElementById(stateId);
+            tile.classList.remove('state-ok', 'state-warn', 'state-alert', 'state-idle');
+            tile.classList.add('state-' + state);
+            const valTxt = (value == null || isNaN(value)) ? '—' : fmt(value);
+            valEl.innerHTML = `${valTxt} <span style="font-size:0.7rem;color:var(--text-muted)">${unit}</span>`;
+            const labels = { ok: 'quiet', warn: 'elevated', alert: 'anomaly', idle: 'idle' };
+            stEl.textContent = labels[state];
+        }
+
+        function updateChannelState() {
+            const bz  = magData.length ? magData[magData.length - 1].bz  : null;
+            const hpL = goesPrimaryData.length ? goesPrimaryData[goesPrimaryData.length - 1].Hp : null;
+            const hpDeviation = (hpL == null) ? null : (hpL - 100);
+
+            const bzState  = classifyChannel(bz,           CHANNEL_THRESHOLDS.bz,  'less');
+            const hpState  = classifyChannel(hpDeviation,  CHANNEL_THRESHOLDS.hp,  'abs');
+
+            applyTileState('tileBz',  'tileBzValue',  'tileBzState',  bz,  'nT',    v => v.toFixed(1), bzState);
+            applyTileState('tileHp',  'tileHpValue',  'tileHpState',  hpL, 'nT',    v => v.toFixed(0), hpState);
+
+            const elevated = [bzState, hpState].filter(s => s === 'warn' || s === 'alert').length;
+            const idle     = [bzState, hpState].filter(s => s === 'idle').length;
+            const verdict = document.getElementById('channelVerdict');
+            if (idle === 2) {
+                verdict.textContent = '— awaiting data —';
+                verdict.style.color = 'var(--text-muted)';
+            } else if (elevated >= 2) {
+                verdict.textContent = '⚠ Multi-channel anomaly';
+                verdict.style.color = 'var(--danger)';
+            } else if (elevated === 1) {
+                verdict.textContent = 'Single-channel anomaly';
+                verdict.style.color = 'var(--warning)';
+            } else {
+                verdict.textContent = '✓ Quiet across channels';
+                verdict.style.color = 'var(--success)';
+            }
+        }
+
+        function updateAlerts(detections) {
+            const container = document.getElementById('alertsContainer');
+            const shocks = detections.ip_shocks || [];
+            const sscs = detections.ssc_events || [];
+
+            if (shocks.length === 0 && sscs.length === 0) {
+                container.innerHTML = '<div class="no-alerts">No significant events detected recently</div>';
+                return;
+            }
+
+            let html = '';
+
+            shocks.forEach(shock => {
+                html += `
+                    <div class="alert-item shock">
+                        <span class="alert-icon">⚡</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Interplanetary Shock Detected</div>
+                            <div class="alert-details">
+                                Time: ${shock.time || 'Unknown'} |
+                                Speed jump: ${shock.speed_jump?.toFixed(0) || '--'} km/s
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            sscs.forEach(ssc => {
+                html += `
+                    <div class="alert-item">
+                        <span class="alert-icon">🌍</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Storm Sudden Commencement</div>
+                            <div class="alert-details">
+                                Time: ${ssc.time || 'Unknown'} |
+                                Amplitude: ${ssc.amplitude?.toFixed(1) || '--'} nT
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function plotL1Chart() {
+            const filtered = {
+                plasma: filterByHours(plasmaData, l1Hours),
+                mag: filterByHours(magData, l1Hours),
+            };
+
+            if (filtered.plasma.length === 0 && filtered.mag.length === 0) return;
+
+            const traces = [
+                {
+                    name: 'Speed',
+                    x: filtered.plasma.map(d => d.time),
+                    y: filtered.plasma.map(d => d.speed),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: '#4a9eff', width: 1.5 },
+                    yaxis: 'y',
+                },
+                {
+                    name: 'Density',
+                    x: filtered.plasma.map(d => d.time),
+                    y: filtered.plasma.map(d => d.density),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: '#ffcc00', width: 1.5 },
+                    yaxis: 'y2',
+                },
+                {
+                    name: 'Bz',
+                    x: filtered.mag.map(d => d.time),
+                    y: filtered.mag.map(d => d.bz),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: '#00ff88', width: 1.5 },
+                    yaxis: 'y3',
+                },
+                {
+                    name: 'Bt',
+                    x: filtered.mag.map(d => d.time),
+                    y: filtered.mag.map(d => d.bt),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: '#ff6b6b', width: 1.5 },
+                    yaxis: 'y3',
+                },
+            ];
+
+            const layout = {
+                ...darkLayout,
+                grid: { rows: 3, columns: 1, pattern: 'independent', roworder: 'top to bottom' },
+                xaxis: {
+                    ...darkLayout.xaxis,
+                    showticklabels: false,  // Hide time labels on top panel
+                    domain: [0, 1],
+                    anchor: 'y',
+                },
+                xaxis2: {
+                    ...darkLayout.xaxis,
+                    showticklabels: false,  // Hide time labels on middle panel
+                    domain: [0, 1],
+                    anchor: 'y2',
+                },
+                xaxis3: {
+                    ...darkLayout.xaxis,
+                    showticklabels: true,   // Show time labels only on bottom panel
+                    tickformat: '%m/%d %H:%M',
+                    domain: [0, 1],
+                    anchor: 'y3',
+                },
+                yaxis: {
+                    ...darkLayout.yaxis,
+                    title: { text: 'km/s', font: { size: 10 } },
+                    domain: [0.72, 1],
+                    anchor: 'x',
+                },
+                yaxis2: {
+                    ...darkLayout.yaxis,
+                    title: { text: 'p/cm³', font: { size: 10 } },
+                    domain: [0.38, 0.66],
+                    anchor: 'x2',
+                },
+                yaxis3: {
+                    ...darkLayout.yaxis,
+                    title: { text: 'nT', font: { size: 10 } },
+                    domain: [0, 0.32],
+                    anchor: 'x3',
+                },
+                height: 350,
+            };
+
+            // Update traces to use correct x-axes
+            traces[0].xaxis = 'x';
+            traces[1].xaxis = 'x2';
+            traces[2].xaxis = 'x3';
+            traces[3].xaxis = 'x3';
+
+            Plotly.newPlot('l1Chart', traces, layout, plotConfig);
+        }
+
+        function plotGoesChart() {
+            const filteredPrimary = filterByHours(goesPrimaryData, goesHours);
+            const filteredSecondary = filterByHours(goesSecondaryData, goesHours);
+
+            if (filteredPrimary.length === 0 && filteredSecondary.length === 0) return;
+
+            const traces = [];
+
+            // Color scheme: Primary (G19) vs Secondary (G18) - completely different colors
+            const colors = {
+                Hp: { primary: '#ff69b4', secondary: '#00bcd4' },      // Hot pink / Cyan
+                He: { primary: '#87ceeb', secondary: '#ff9800' },      // Sky blue / Orange
+                Hn: { primary: '#98fb98', secondary: '#e91e63' },      // Pale green / Magenta
+                total: { primary: '#ffd700', secondary: '#9c27b0' },   // Gold / Purple
+            };
+
+            // Primary satellite traces (solid, brighter)
+            if (showComponents.Hp && filteredPrimary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.primarySat} Hp`,
+                    x: filteredPrimary.map(d => d.time),
+                    y: filteredPrimary.map(d => d.Hp),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.Hp.primary, width: 2 },
+                });
+            }
+
+            if (showComponents.He && filteredPrimary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.primarySat} He`,
+                    x: filteredPrimary.map(d => d.time),
+                    y: filteredPrimary.map(d => d.He),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.He.primary, width: 2 },
+                });
+            }
+
+            if (showComponents.Hn && filteredPrimary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.primarySat} Hn`,
+                    x: filteredPrimary.map(d => d.time),
+                    y: filteredPrimary.map(d => d.Hn),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.Hn.primary, width: 2 },
+                });
+            }
+
+            if (showComponents.total && filteredPrimary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.primarySat} Total`,
+                    x: filteredPrimary.map(d => d.time),
+                    y: filteredPrimary.map(d => d.total),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.total.primary, width: 2 },
+                });
+            }
+
+            // Secondary satellite traces (different color, same line style)
+            if (showComponents.Hp && filteredSecondary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.secondarySat} Hp`,
+                    x: filteredSecondary.map(d => d.time),
+                    y: filteredSecondary.map(d => d.Hp),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.Hp.secondary, width: 1.5 },
+                });
+            }
+
+            if (showComponents.He && filteredSecondary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.secondarySat} He`,
+                    x: filteredSecondary.map(d => d.time),
+                    y: filteredSecondary.map(d => d.He),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.He.secondary, width: 1.5 },
+                });
+            }
+
+            if (showComponents.Hn && filteredSecondary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.secondarySat} Hn`,
+                    x: filteredSecondary.map(d => d.time),
+                    y: filteredSecondary.map(d => d.Hn),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.Hn.secondary, width: 1.5 },
+                });
+            }
+
+            if (showComponents.total && filteredSecondary.length > 0) {
+                traces.push({
+                    name: `G${goesUrls.secondarySat} Total`,
+                    x: filteredSecondary.map(d => d.time),
+                    y: filteredSecondary.map(d => d.total),
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { color: colors.total.secondary, width: 1.5 },
+                });
+            }
+
+            const layout = {
+                ...darkLayout,
+                yaxis: { ...darkLayout.yaxis, title: { text: 'nT', font: { size: 10 } } },
+                height: 350,
+            };
+
+            Plotly.newPlot('goesChart', traces, layout, plotConfig);
+        }
+
+        function loadSdoImage() {
+            const img = document.getElementById('sdoImage');
+            img.src = CONFIG.sdoImageUrl + '?t=' + Date.now();
+        }
+
+        // L1 Time selector
+        document.querySelectorAll('#l1TimeSelector .time-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#l1TimeSelector .time-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                l1Hours = parseInt(this.dataset.hours);
+                plotL1Chart();
             });
         });
 
-        (function setContactEmail() {
-            const user = 'fadil';
-            const domain = 'orbitaxiomsystems.com';
-            const email = user + '@' + domain;
-            const subject = encodeURIComponent('Orbit Axiom inquiry');
-            const mailto = 'mailto:' + email + '?subject=' + subject;
-
-            const emailEl = document.getElementById('contact-email');
-            emailEl.href = mailto;
-            emailEl.textContent = email;
-
-            document.querySelectorAll('.contact-mail-link').forEach((link) => {
-                link.href = mailto;
+        // GOES Time selector
+        document.querySelectorAll('#goesTimeSelector .time-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('#goesTimeSelector .time-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                goesHours = parseInt(this.dataset.hours);
+                plotGoesChart();
             });
-        })();
+        });
+
+        // Component toggles
+        document.getElementById('toggleHp').addEventListener('change', function() {
+            showComponents.Hp = this.checked;
+            plotGoesChart();
+        });
+        document.getElementById('toggleHe').addEventListener('change', function() {
+            showComponents.He = this.checked;
+            plotGoesChart();
+        });
+        document.getElementById('toggleHn').addEventListener('change', function() {
+            showComponents.Hn = this.checked;
+            plotGoesChart();
+        });
+        document.getElementById('toggleTotal').addEventListener('change', function() {
+            showComponents.total = this.checked;
+            plotGoesChart();
+        });
+
+        // Initialize
+        async function initialize() {
+            // First get GOES instrument info
+            await fetchGoesInstruments();
+
+            // Then fetch all data
+            await Promise.all([
+                fetchPlasmaData(),
+                fetchMagData(),
+                fetchGoesData(),
+                fetchOurData(),
+            ]);
+
+            updateConditions();
+            plotL1Chart();
+            plotGoesChart();
+            loadSdoImage();
+        }
+
+        function startAutoRefresh() {
+            setInterval(async () => {
+                await Promise.all([
+                    fetchPlasmaData(),
+                    fetchMagData(),
+                    fetchGoesData(),
+                    fetchOurData(),
+                ]);
+                updateConditions();
+                plotL1Chart();
+                plotGoesChart();
+            }, CONFIG.refreshInterval);
+
+            // Refresh SDO image every 5 minutes
+            setInterval(loadSdoImage, 5 * 60 * 1000);
+        }
+
+        initialize().then(startAutoRefresh);
     </script>
 </body>
 </html>
