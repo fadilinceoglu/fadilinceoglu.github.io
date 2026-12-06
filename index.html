@@ -224,7 +224,7 @@
                 <h1>Space weather observatory</h1>
                 <p class="page-subtitle">A closer look at the solar surface, the solar wind, and Earth’s magnetic environment.</p>
             </div>
-            <p class="header-note">SDO images · every 6 hours<br>NOAA measurements · refresh every minute<br>All observation times in UTC</p>
+            <p class="header-note">SDO analysis · once daily at 12:35 UTC<br>NOAA measurements · refresh every minute<br>All observation times in UTC</p>
         </header>
 
         <section class="solar-section" id="sun" aria-labelledby="solarTitle">
@@ -263,7 +263,7 @@
                             <div><dt>AIA 211 Å</dt><dd>Bottom right · corona</dd></div>
                         </dl>
                     </div>
-                    <p class="solar-explainer">The image and counts update every 6 hours. Observation time identifies the solar frame; publication time identifies when the analysis reached this page.</p>
+                    <p class="solar-explainer">The image and counts update once daily, with analysis scheduled for 12:35 UTC. Observation time identifies the solar frame; publication time identifies when the analysis reached this page.</p>
                 </aside>
             </div>
         </section>
@@ -387,8 +387,8 @@
 
         // Observation times belong to their source. A newer analysis publication
         // must never make an older solar observation appear current.
-        // Allow the six-hour schedule plus source and processing delay.
-        const STALE_AFTER_MS = 8 * 60 * 60 * 1000;
+        // Allow the daily schedule plus source and processing delay.
+        const STALE_AFTER_MS = 30 * 60 * 60 * 1000;
         const SAMPLE_STALE_MS = 15 * 60 * 1000;
         let sdoObservationAt = null;
         let sdoPublishedAt = null;
